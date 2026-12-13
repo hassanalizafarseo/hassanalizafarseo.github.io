@@ -19,12 +19,12 @@ var amb=new T.AmbientLight(0x9fb4e0,.12);sc.add(amb);
 var rim=new T.PointLight(0x10b981,0,16);rim.position.set(-4,3,-2);sc.add(rim);
 var fill=new T.PointLight(0xf59e0b,0,14);fill.position.set(4.5,2.5,3);sc.add(fill);
 var key=new T.DirectionalLight(0xfff1d6,0);key.position.set(1.5,3,6);sc.add(key);
-var PH=6.9,PW=PH*392/614,PX=1.5;
+var PH=8.0,PW=PH*392/614,PX=1.7;
 /* podium */
 var pod=new T.Mesh(new T.CylinderGeometry(3.7,3.9,.18,80),new T.MeshStandardMaterial({color:0x0c1830,roughness:.5,metalness:.35}));pod.position.set(-.4,-.09,0);rig.add(pod);
 var ring=new T.Mesh(new T.RingGeometry(3.52,3.66,120),new T.MeshBasicMaterial({color:0x34d399,transparent:true,opacity:0,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(-.4,.01,0);rig.add(ring);
 /* halo behind person */
-var halo=new T.Mesh(new T.PlaneGeometry(7,7),new T.MeshBasicMaterial({map:glowTex(T,'rgba(52,211,153,.85)','rgba(16,185,129,.25)'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));halo.position.set(PX,3.9,-1.2);rig.add(halo);
+var halo=new T.Mesh(new T.PlaneGeometry(7,7),new T.MeshBasicMaterial({map:glowTex(T,'rgba(52,211,153,.85)','rgba(16,185,129,.25)'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));halo.position.set(PX,4.4,-1.2);rig.add(halo);
 var halo2=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:glowTex(T,'rgba(251,191,36,.7)','rgba(245,158,11,.2)'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));halo2.position.set(PX+.4,4.2,-1.0);rig.add(halo2);
 /* person */
 var tex=new T.TextureLoader().load(host.getAttribute('data-photo'));tex.encoding=T.sRGBEncoding;tex.anisotropy=16;
@@ -43,7 +43,7 @@ for(var i=0;i<5;i++){var b=new T.Mesh(bg,i==4?gd:gm);b.position.set(BX(i),0,-.7)
 var pts=hs.map(function(h,i){return new T.Vector3(BX(i),h+.3,-.7)}),curve=new T.CatmullRomCurve3(pts),tube=new T.TubeGeometry(curve,60,.04,8,false),tl=new T.Mesh(tube,new T.MeshBasicMaterial({color:0xfbbf24}));rig.add(tl);var tc=tube.index.count;tube.setDrawRange(0,0);
 var arr=new T.Mesh(new T.ConeGeometry(.14,.34,16),new T.MeshBasicMaterial({color:0xfbbf24}));arr.position.set(pts[4].x+.06,pts[4].y+.08,-.7);arr.rotation.z=-.5;arr.visible=false;rig.add(arr);
 /* orbit ring + satellites */
-var orb=new T.Group();orb.position.set(PX,3.9,0);orb.rotation.set(1.25,0,.25);rig.add(orb);
+var orb=new T.Group();orb.position.set(PX,4.4,0);orb.rotation.set(1.25,0,.25);rig.add(orb);
 var or=new T.Mesh(new T.TorusGeometry(2.35,.014,8,160),new T.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:0}));orb.add(or);
 var sats=[];[[0xfbbf24,0],[0x34d399,2.1],[0xffffff,4.2]].forEach(function(a){var m=new T.Mesh(new T.SphereGeometry(.09,16,12),new T.MeshBasicMaterial({color:a[0]}));m.userData.a=a[1];orb.add(m);sats.push(m)});
 /* floating shapes in front (depth parallax) */
@@ -61,7 +61,7 @@ var glow=new T.Sprite(new T.SpriteMaterial({map:glowTex(T,'rgba(255,236,190,1)',
 var sp=new T.SpotLight(0xffe2a8,0,22,.6,.6,1.1);sp.position.set(0,-LD-.22,0);lamp.add(sp);var tg=new T.Object3D();tg.position.set(2.3,-LD-6,-.5);lamp.add(tg);sp.target=tg;
 var cm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{u:{value:0}},vertexShader:'varying vec2 v;varying vec3 n;varying vec3 vp;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vp=-m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float u;varying vec2 v;varying vec3 n;varying vec3 vp;void main(){float f=pow(abs(dot(normalize(n),normalize(vp))),1.5);float a=v.y*v.y*.45*f*u;gl_FragColor=vec4(1.,.86,.55,a);}'});
 var cone=new T.Mesh(new T.ConeGeometry(3.1,5.6,48,1,true),cm);cone.position.y=-LD-.3-2.8;lamp.add(cone);
-function fit(){W=host.clientWidth;H=host.clientHeight;rd.setSize(W,H);cam.aspect=W/H;var d=11.6,need=5.9/(2*Math.tan(16*Math.PI/360)*cam.aspect),dh=8.6/(2*Math.tan(16*Math.PI/360));d=Math.max(Math.min(d,dh+.5),need);cam.position.set(-.1,3.8,d);cam.lookAt(-.1,3.7,0);cam.updateProjectionMatrix()}
+function fit(){W=host.clientWidth;H=host.clientHeight;rd.setSize(W,H);cam.aspect=W/H;var d=11.6,need=5.9/(2*Math.tan(16*Math.PI/360)*cam.aspect),dh=9.8/(2*Math.tan(16*Math.PI/360));d=Math.max(Math.min(d,dh+.5),need);cam.position.set(-.1,4.3,d);cam.lookAt(-.1,4.2,0);cam.updateProjectionMatrix()}
 fit();new ResizeObserver(fit).observe(host);
 new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(host);
 var mx=0,my=0,cx=0,cy=0;
